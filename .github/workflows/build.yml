@@ -14,8 +14,8 @@ concurrency:
 
 jobs:
   build:
-    if: github.repository == 'clsferguson/ssh-mcp-docker' && github.ref == 'refs/heads/main'
-    runs-on: [self-hosted, linux, x64, ssh-mcp-docker]
+    if: github.repository == 'fergnet-ca/ssh-mcp-docker' && github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+    runs-on: [self-hosted, linux, x64]
     timeout-minutes: 90
     steps:
       - name: Check out build automation
