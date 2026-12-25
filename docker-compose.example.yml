@@ -7,7 +7,7 @@
 # mode 0700 on the host, or the server refuses to load it.
 services:
   ssh-mcp:
-    image: ghcr.io/fergnet-ca/ssh-mcp-docker:2.35.0  # pin an immutable version tag
+    image: ghcr.io/clsferguson/ssh-mcp-docker:2.35.0  # pin an immutable version tag
     restart: unless-stopped
     env_file: .env
     ports:

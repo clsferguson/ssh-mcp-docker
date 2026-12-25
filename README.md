@@ -13,8 +13,8 @@ This repository contains only the build/release automation and examples. The ser
 
 | Tag | Meaning |
 | --- | --- |
-| `ghcr.io/fergnet-ca/ssh-mcp-docker:<version>` (e.g. `2.35.0`) | Immutable build of one upstream release. **Pin these.** |
-| `ghcr.io/fergnet-ca/ssh-mcp-docker:latest` | Tracks the newest stable release; re-published by the workflow when a newer one appears. Convenient, but mutable. |
+| `ghcr.io/clsferguson/ssh-mcp-docker:<version>` (e.g. `2.35.0`) | Immutable build of one upstream release. **Pin these.** |
+| `ghcr.io/clsferguson/ssh-mcp-docker:latest` | Tracks the newest stable release; re-published by the workflow when a newer one appears. Convenient, but mutable. |
 
 The GHCR package is currently private — configure a registry credential for pulls until visibility is changed deliberately.
 
@@ -48,7 +48,7 @@ stdio example (all values fictional):
 docker run -i --rm \
   -v ./config.toml:/home/appuser/.config/ssh-mcp/config.toml:ro \
   -e SSH_MCP_PASSWORD=*** \
-  ghcr.io/fergnet-ca/ssh-mcp-docker:2.35.0
+  ghcr.io/clsferguson/ssh-mcp-docker:2.35.0
 ```
 
 HTTP example, exposed only to your reverse proxy (all values fictional):
@@ -57,7 +57,7 @@ HTTP example, exposed only to your reverse proxy (all values fictional):
 docker run -d --rm -p 127.0.0.1:3000:3000 \
   -v ./config.toml:/home/appuser/.config/ssh-mcp/config.toml:ro \
   -e SSH_MCP_PASSWORD=*** \
-  ghcr.io/fergnet-ca/ssh-mcp-docker:2.35.0 \
+  ghcr.io/clsferguson/ssh-mcp-docker:2.35.0 \
   --transport=http --httpHost=0.0.0.0 --httpPort=3000 \
   --bearerToken=replace-with-a-long-random-token
 ```
@@ -68,7 +68,7 @@ A generic Docker Compose deployment lives in [`docker-compose.example.yml`](dock
 
 - **Schedule:** hourly check of upstream releases (`17 * * * *`), GitHub-hosted `ubuntu-latest`, no self-hosted fallback.
 - **Manual:** *Actions → Build SSH MCP images → Run workflow*. The optional `publish` input (default `true`) lets you run a test build that compiles and smoke-tests the newest release **without pushing** anything or touching `:latest`.
-- **Scope:** the workflow uses a single `GITHUB_TOKEN` with `contents: read` and `packages: write`, and refuses to run outside `fergnet-ca/ssh-mcp-docker` on `main` (dispatch may target any branch for testing). The only third-party action is `actions/checkout`, pinned to a full commit SHA.
+- **Scope:** the workflow uses a single `GITHUB_TOKEN` with `contents: read` and `packages: write`, and refuses to run outside `clsferguson/ssh-mcp-docker` on `main` (dispatch may target any branch for testing). The only third-party action is `actions/checkout`, pinned to a full commit SHA.
 - Upstream detection skips drafts and pre-releases, enforces a `vX.Y.Z` tag shape, and verifies each clone's `package.json` version matches its tag before building.
 
 ## License
