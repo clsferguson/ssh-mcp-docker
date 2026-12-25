@@ -18,6 +18,12 @@ trap cleanup EXIT
 
 releases="$(python3 scripts/discover.py)"
 mapfile -t tags <<< "$releases"
+publish="${PUBLISH:-true}"
+if [[ "$publish" != true ]]; then
+  # Test build: newest release only, forced through build+smoke, nothing pushed.
+  tags=("${tags[${#tags[@]}-1]}")
+  echo "Test build (publish=false): building ${tags[0]} only; no images will be pushed"
+fi
 printf '%s' "$GHCR_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
 unset GHCR_TOKEN
 
@@ -25,7 +31,7 @@ for tag in "${tags[@]}"; do
   [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
   version="${tag#v}"
   target="$image:$version"
-  if docker manifest inspect "$target" >/dev/null 2>&1; then
+  if [[ "$publish" == true ]] && docker manifest inspect "$target" >/dev/null 2>&1; then
     echo "Already published: $target"
     continue
   fi
@@ -67,19 +73,27 @@ for tag in "${tags[@]}"; do
   smoke=""
 
   # A second check avoids replacing a tag that became available during the build.
-  if ! docker manifest inspect "$target" >/dev/null 2>&1; then
-    docker push "$target"
+  if [[ "$publish" == true ]]; then
+    if ! docker manifest inspect "$target" >/dev/null 2>&1; then
+      docker push "$target"
+    fi
+  else
+    echo "Test build: $target built and smoke-tested, not pushed"
   fi
 done
 
-# Promote the highest stable release, including recovery if an earlier latest push failed.
-newest="${tags[${#tags[@]}-1]#v}"
-docker manifest inspect "$image:$newest" > "$tmp/current.json"
-if ! docker manifest inspect "$image:latest" > "$tmp/latest.json" 2>/dev/null ||
-   ! cmp -s "$tmp/current.json" "$tmp/latest.json"; then
-  docker pull "$image:$newest"
-  docker tag "$image:$newest" "$image:latest"
-  docker push "$image:latest"
+if [[ "$publish" == true ]]; then
+  # Promote the highest stable release, including recovery if an earlier latest push failed.
+  newest="${tags[${#tags[@]}-1]#v}"
+  docker manifest inspect "$image:$newest" > "$tmp/current.json"
+  if ! docker manifest inspect "$image:latest" > "$tmp/latest.json" 2>/dev/null ||
+     ! cmp -s "$tmp/current.json" "$tmp/latest.json"; then
+    docker pull "$image:$newest"
+    docker tag "$image:$newest" "$image:latest"
+    docker push "$image:latest"
+  else
+    echo "latest already points to $newest"
+  fi
 else
-  echo "latest already points to $newest"
+  echo "Test build: :latest not updated (publish=false)"
 fi

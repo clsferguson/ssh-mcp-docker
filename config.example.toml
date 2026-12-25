@@ -1,0 +1,45 @@
+# Example SSH MCP configuration — all hosts, users and keys below are fictional.
+# Copy to config.toml next to your compose file and fill in real targets.
+# The directory holding config.toml must be mode 0700 on the host.
+#
+# Full reference: https://github.com/tufantunc/ssh-mcp (Configuration section)
+
+[defaults]
+defaultProfile = "dev"
+approvalMode = "ask-destructive"  # auto | ask-destructive | ask-all | deny | client-tool
+
+# Development host — permissive
+[[profiles]]
+name = "dev"
+host = "dev.example.com"
+port = 22
+user = "deploy"                # least privilege, NOT root
+auth = "key"
+keyRef = "~/.ssh/id_ed25519"
+role = "admin"
+approvalPolicy = "auto"        # dev may skip approvals
+
+# Production web server — strict
+[[profiles]]
+name = "prod-web-1"
+host = "web-1.example.com"
+port = 22
+user = "deploy"
+auth = "key"
+keyRef = "~/.ssh/id_ed25519"
+role = "operator"
+approvalPolicy = "ask-all"     # prod: approve everything
+# trustedHostKey = "SHA256:..."  # pin the host key; the only control that
+#   # survives a restart. Get it with:
+#   # ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub  (on the server)
+
+# Read-only observer — agent auth, no writes
+[[profiles]]
+name = "db-observer"
+host = "db.example.com"
+port = 22
+user = "monitor"
+auth = "agent"
+role = "viewer"
+readOnly = true
+approvalPolicy = "auto"

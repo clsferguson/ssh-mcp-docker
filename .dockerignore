@@ -1,0 +1,12 @@
+# Keep credentials and local config out of any build context made from this repo.
+.git
+.github
+.env
+.env.*
+*.pem
+*.key
+id_rsa
+id_ed25519
+known_hosts
+config.toml
+secrets/
